@@ -1,0 +1,125 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node* next;
+};
+
+struct Node* head = NULL;
+
+// (i) Creation
+void create(int n) {
+    struct Node *newNode, *temp;
+    int val;
+    for (int i = 0; i < n; i++) {
+        printf("Enter value for node %d: ", i + 1);
+        scanf("%d", &val);
+        newNode = (struct Node*)malloc(sizeof(struct Node));
+        newNode->data = val;
+        if (head == NULL) {
+            head = newNode;
+            newNode->next = head;
+        } else {
+            temp = head;
+            while (temp->next != head) temp = temp->next;
+            temp->next = newNode;
+            newNode->next = head;
+        }
+    }
+}
+
+// (ii) Insertion at end
+void insert(int val) {
+    struct Node* newNode = (struct Node*)malloc(sizeof(struct Node));
+    newNode->data = val;
+    if (head == NULL) {
+        head = newNode;
+        newNode->next = head;
+        return;
+    }
+    struct Node* temp = head;
+    while (temp->next != head) temp = temp->next;
+    temp->next = newNode;
+    newNode->next = head;
+}
+
+// (iii) Deletion by value
+void deleteNode(int key) {
+    if (head == NULL) {
+        printf("List is empty.\n");
+        return;
+    }
+    struct Node *curr = head, *prev = NULL;
+    if (head->data == key && head->next == head) {
+        free(head);
+        head = NULL;
+        return;
+    }
+    if (head->data == key) {
+        while (curr->next != head) curr = curr->next;
+        curr->next = head->next;
+        free(head);
+        head = curr->next;
+        return;
+    }
+    curr = head->next;
+    prev = head;
+    while (curr != head && curr->data != key) {
+        prev = curr;
+        curr = curr->next;
+    }
+    if (curr == head) {
+        printf("Element not found!\n");
+        return;
+    }
+    prev->next = curr->next;
+    free(curr);
+}
+
+// (iv) Traversal
+void traverse() {
+    if (head == NULL) {
+        printf("List is empty.\n");
+        return;
+    }
+    struct Node* temp = head;
+    printf("Circular Linked List: ");
+    do {
+        printf("%d -> ", temp->data);
+        temp = temp->next;
+    } while (temp != head);
+    printf("(back to head)\n");
+}
+
+int main() {
+    int choice, n, val;
+    while (1) {
+        printf("\n1. Create  2. Insert  3. Delete  4. Traverse  5. Exit\nChoice: ");
+        scanf("%d", &choice);
+        switch (choice) {
+            case 1:
+                printf("Number of nodes: ");
+                scanf("%d", &n);
+                create(n);
+                break;
+            case 2:
+                printf("Enter value to insert: ");
+                scanf("%d", &val);
+                insert(val);
+                break;
+            case 3:
+                printf("Enter value to delete: ");
+                scanf("%d", &val);
+                deleteNode(val);
+                break;
+            case 4:
+                traverse();
+                break;
+            case 5:
+                return 0;
+            default:
+                printf("Invalid choice!\n");
+        }
+    }
+}
